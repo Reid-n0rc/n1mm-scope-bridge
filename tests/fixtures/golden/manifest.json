@@ -4,7 +4,7 @@
   "firmware": "unknown",
   "dry_run": false,
   "captured_at": "2026-10-02T10:45:35Z",
-  "validated_against": "af2e91adb5903b49f9e7baf9c267449125c2cddb",
+  "validated_against": "dc581b3a1a175cd73c15b2009670a5a9471d6177",
   "mode": "auto",
   "cases": [
     {
