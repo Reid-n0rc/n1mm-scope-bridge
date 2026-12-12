@@ -119,7 +119,16 @@ def test_run_exits_1_when_the_radio_stream_fails() -> None:
     assert "error: FT4222_SPIMaster_SingleRead failed" in err
 
 
-def test_run_prompts_when_scope_leaves_center() -> None:
+def test_run_mode_change_has_no_center_warning() -> None:
     code, _, err = cli("run", "--scenario", "mode-change", "--duration", "2.5", "--port", "9")
     assert code == 0
-    assert "FT-710 scope left Center mode (Cursor (Normal))" in err
+    assert "left Center mode" not in err
+    assert "Set the FT-710's scope to Center mode" not in err
+
+
+def test_run_prompts_on_unverified_scope_mode() -> None:
+    api = FakeApi(repeat=make_ft4222_frame(scope_mode=0x0F))
+    code, _, err = cli("run", "--rate", "10", "--duration", "0.3", "--port", "9", api=api)
+    assert code == 0
+    assert "Set the FT-710's scope to Center mode" in err
+    assert "unknown (F)" in err

@@ -106,12 +106,9 @@ def test_ctrl_c_stops_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_center_mode_prompt_and_confirmation_from_frames() -> None:
-    """mode-change cycles Center -> Cursor -> Fixed (20 frames each, 200 ms at 100 fps).
-
-    The 10 Hz sender samples statuses, so wait (event-style, bounded) until the
-    confirmation appears instead of assuming which frames it sees.
-    """
-    emu = make_emulator("mode-change", fps=100)
+    """An unverified scope mode prompts, then confirms once verified frames return."""
+    emu = make_emulator("steady", fps=100)
+    emu.on_frame = lambda e, i: e.set_scope_mode(0x04 if (i // 20) % 2 == 0 else 0x0F)
 
     def source() -> Source:
         reader = Ft4222Reader(emu)
