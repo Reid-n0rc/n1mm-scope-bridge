@@ -169,7 +169,7 @@ def build_pipeline(  # noqa: PLR0913 - keyword-only callbacks and tuning
         if on_frame is not None:  # exactly what was just sent (the GUI preview)
             on_frame(item)
 
-    decoder = FrameDecoder(config.profile)
+    decoder = FrameDecoder(config.profile, clock=clock)
     span_limiter = RateLimiter(5.0, clock)
 
     preview_limiter = RateLimiter(1.0 / preview_hz, clock)

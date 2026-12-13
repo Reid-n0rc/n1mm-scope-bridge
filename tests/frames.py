@@ -21,6 +21,8 @@ def make_ft4222_frame(
     span_index: int = 6,
     scope_mode: int = 0x04,
     mode_family: int = 0x00,
+    scope_start_hz: int = 0,
+    tx: bool = False,
     s_meter: int = 42,
     levels: bytes | None = None,
     sync: bytes = ys.SYNC,
@@ -31,10 +33,15 @@ def make_ft4222_frame(
     buf[ys.WF1 : ys.WF1 + len(shown)] = bytes(255 - b for b in shown)
     status = ys.DATA
     buf[status + ys.STATUS_SCOPE_MODE] = scope_mode
+    if tx:
+        buf[status + ys.STATUS_TX] = ys.TX_MASK
     buf[status + ys.STATUS_SPAN] = span_index
     buf[status + ys.STATUS_MODE_FAMILY] = mode_family
     buf[status + ys.STATUS_VFO_A : status + ys.STATUS_VFO_A + ys.BCD_LEN] = bcd(vfo_a_hz)
     buf[status + ys.STATUS_VFO_B : status + ys.STATUS_VFO_B + ys.BCD_LEN] = bcd(vfo_b_hz)
     buf[status + ys.STATUS_S_METER] = s_meter
+    buf[status + ys.STATUS_SCOPE_START : status + ys.STATUS_SCOPE_START + 4] = (
+        scope_start_hz.to_bytes(4, "big")
+    )
     buf[ys.FRAME_SIZE - len(sync) :] = sync
     return bytes(buf)
