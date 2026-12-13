@@ -135,8 +135,7 @@ FT4222 USB-to-SPI bridge, which is separate from the CAT COM ports.
     (Windows app, installer, regression, FTDI) are not required because they
     don't run on every PR. There is no merge queue: GitHub offers merge
     queues only on organization-owned repositories, and this one is
-    user-owned. `gh pr merge --admin` bypasses the ruleset and is reserved
-    for the maintainer's emergencies; agents never use it. `ready_to_merge.py`
+    user-owned. `ready_to_merge.py`
     requires every check on the PR head to be green (CodeQL,
     Analyze, secret scan, and dependency review included), **zero open
     CodeQL alerts on the PR**, no open secret-scanning alerts, no merge
