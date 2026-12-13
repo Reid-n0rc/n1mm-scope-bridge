@@ -57,7 +57,8 @@ class StreamDecoder(Protocol):
 
     last_span_hz: int | None
 
-    def __call__(self, raw: bytes) -> ParsedFrame: ...
+    def __call__(self, raw: bytes) -> ParsedFrame:
+        """Decode one raw radio frame into a ``ParsedFrame``."""
 
 
 @dataclass(frozen=True)
