@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Reid Crowe, N0RC
-"""Center-mode prompt with copy-ready N1MM+ function-key macros (#92, #62).
+"""Center-mode fallback prompt with copy-ready N1MM+ function-key macros (#92, #62, #296).
 
-Shown when the radio's scope is not in Center mode, because N1MM+ frequencies
-are exact only in Center. The bridge never changes the radio itself and never
-opens a COM port: it offers N1MM+ macros ("Scope Center", "Scope restore")
-that N1MM+ sends over its own CAT port when the operator presses them. When
-the scope reaches Center, the panel confirms it briefly and hides.
+Hidden whenever the radio's scope edges are verified (Center, Cursor, and Fixed
+modes on the FT-710, #295). Shown when ``not status.edges_verified`` so the
+operator can switch to Center mode or paste N1MM+ macros ("Scope Center",
+"Scope restore") that N1MM+ sends over its own CAT port. When edges become
+verified again, the panel confirms briefly and hides.
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ class CenterModePanel(QFrame):
         """Called on the GUI thread for every scope status update."""
         was_prompted = self.monitor.prompted
         self.monitor.observe(status)
-        if status.mode_family == "center":
+        if status.edges_verified:
             if was_prompted and self.isVisible() and not self._hide_timer.isActive():
                 self._show_confirmed()
             return
