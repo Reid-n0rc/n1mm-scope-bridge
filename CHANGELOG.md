@@ -8,6 +8,19 @@ All notable changes to this project are documented here. The format follows
 
 See `changelog.d/` for changes not yet released.
 
+## [0.2.0] - 2026-12-14
+
+FT-710 scope improvements ported from `wf-group/wfview` (#208/#215): exact
+frequency edges in Center, Cursor, and Fixed modes (including Fixed Expand),
+first-bin spike removal, two-frame window confirmation, and TX window hold.
+
+### Changed
+
+- FT-710 scope parsing now suppresses the first-bin left-edge spike, decodes exact Cursor and Fixed frequency windows (including mode `0x0B` Fixed Expand) with two-frame confirmation, and holds the active window while transmitting. (#295)
+- Center-mode prompts and warnings now appear only when scope edges are unverified (Center, Cursor, and Fixed modes on the FT-710 are all verified), and the GUI Span card shows the actual frequency window in Cursor and Fixed modes. (#296)
+- Updated PySide6 (Qt GUI library) from 6.12.0 to 6.12.1. (#300)
+- Build and development tooling (no change to the app): updated pinned GitHub Actions (`setup-python`, `setup-uv`, `codeql-action`, `dependency-review-action`, `claude-code-action`) and dev tools (`pytest`, `mypy`, `ruff`). (#274, #275, #280, #281, #284, #285, #288, #289, #301)
+
 ## [0.1.6] - 2026-10-29
 
 Maintenance release: build and development tool updates only. The app itself is unchanged from v0.1.5.
