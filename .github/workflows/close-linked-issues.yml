@@ -5,13 +5,12 @@
 # script parses the closing keywords from the PR body itself (#250).
 # Logic: scripts/close_linked_issues.py.
 #
-# pull_request_target (not pull_request) so a fork PR's merge can still write
-# issues. It is safe here: the job checks out only the base branch (dev) for
-# the script, never the PR head, and passes the PR number through env:.
+# Uses pull_request (closed) on same-repo merges into dev (#307), checking out
+# only dev for the script, never the PR head, and passing the PR number via env.
 name: Close linked issues
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
     branches: [dev]
 
@@ -24,7 +23,9 @@ concurrency:
 jobs:
   close:
     name: Close linked issues
-    if: github.event.pull_request.merged == true
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read # check out the base branch for the script

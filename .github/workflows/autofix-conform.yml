@@ -6,12 +6,12 @@
 # reuses the tracking issue, links it, retargets to dev, commits the changelog
 # fragment, removes `needs-adoption`, re-dispatches the PR checks (edits and
 # commits made with GITHUB_TOKEN don't trigger workflows), and comments. It
-# never merges, approves, or runs code from the PR: pull_request_target checks
-# out the base branch, and the script only calls the GitHub API.
+# never merges, approves, or runs code from the PR: it checks out the base
+# branch only (ref: github.base_ref) and only runs on same-repo PRs (#307).
 name: Autofix conform
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
   workflow_dispatch:
     inputs:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'dev' || '' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'dev' || github.base_ref }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
