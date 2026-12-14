@@ -21,6 +21,14 @@ first-bin spike removal, two-frame window confirmation, and TX window hold.
 - Updated PySide6 (Qt GUI library) from 6.12.0 to 6.12.1. (#300)
 - Build and development tooling (no change to the app): updated pinned GitHub Actions (`setup-python`, `setup-uv`, `codeql-action`, `dependency-review-action`, `claude-code-action`) and dev tools (`pytest`, `mypy`, `ruff`). (#274, #275, #280, #281, #284, #285, #288, #289, #301)
 
+### Fixed
+
+- Migrated the repository's five `pull_request_target` workflows (`issue-policy`, `pr-overlap`, `autofix-conform`, `automation-triage`, `close-linked-issues`) to `pull_request` / `schedule` so they no longer fail at startup under GitHub's public-repo `pull_request_target` policy. (#307)
+
+### Security
+
+- Upgraded `Pillow` in the `gui-dev` development dependency group to 13.x (`Pillow>=13; python_version >= '3.11'`, as Pillow 13 requires Python 3.11+ and is used only for website GUI recordings), resolving 43 Dependabot security alerts. (#309)
+
 ## [0.1.6] - 2026-10-29
 
 Maintenance release: build and development tool updates only. The app itself is unchanged from v0.1.5.
