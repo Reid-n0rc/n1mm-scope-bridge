@@ -43,18 +43,6 @@ def test_hidden_while_in_center(qtbot: QtBot) -> None:
     assert logged == []
 
 
-def test_hidden_for_verified_cursor_and_fixed(qtbot: QtBot) -> None:
-    panel, logged = make(qtbot)
-    panel.observe(
-        CodedStatus(14_030_000, 100_000, "cursor", "Cursor (Normal)", "7", verified_edges=True)
-    )
-    panel.observe(
-        CodedStatus(14_205_000, 500_000, "fixed", "Fixed (Expand)", "B", verified_edges=True)
-    )
-    assert not panel.isVisible()
-    assert logged == []
-
-
 def test_prompt_with_center_and_restore_macros(qtbot: QtBot) -> None:
     panel, logged = make(qtbot)
     panel.observe(CURSOR)

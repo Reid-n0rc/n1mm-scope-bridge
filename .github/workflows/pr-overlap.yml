@@ -2,13 +2,12 @@
 # AGENTS.md -> Parallel work). Warnings only: stacked PRs can overlap on
 # purpose. Logic: scripts/check_overlap.py.
 #
-# Runs the base branch's overlap script with a read-only token (ref:
-# github.base_ref, #307). No PR code is checked out or executed; only PR
-# metadata is read through gh.
+# pull_request_target runs the base branch's script with a read-only token.
+# No PR code is checked out or executed; only PR metadata is read through gh.
 name: PR overlap
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [dev]
     types: [opened, reopened, synchronize, ready_for_review]
 
@@ -21,11 +20,10 @@ jobs:
     name: File overlap with other open PRs
     runs-on: ubuntu-latest
     steps:
-      # Base branch only. Never check out the PR head here.
+      # Base branch only (the pull_request_target default). Never check out the PR head here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.base_ref }}
       - name: Check overlap
         env:
           GH_TOKEN: ${{ github.token }}

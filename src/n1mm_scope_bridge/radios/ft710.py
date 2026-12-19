@@ -20,8 +20,6 @@
 #
 # Modified by Reid Crowe, N0RC, 2026-10-01: span and scope-mode tables from rigs/FT-710.rig
 #   converted from Qt INI format into a Python RadioProfile.
-# Modified by Reid Crowe, N0RC, 2026-12-12: added 12th scope mode ("B", "Fixed (Expand)")
-#   verified on live FT-710 hardware (wfview PR #215) and wired YaesuFrameDecoder (#295).
 """Yaesu FT-710 profile.
 
 Span and scope-mode tables are from wfview's rigs/FT-710.rig (see the header
@@ -64,8 +62,6 @@ FT710 = RadioProfile(
         ("8", "Cursor (Expand)"),
         ("9", "Fixed (Expand)"),
         ("A", "Fixed (Normal)"),
-        ("B", "Fixed (Expand)"),
     ),
     parser=yaesu_scope.parse_frame,
-    decoder_factory=yaesu_scope.YaesuFrameDecoder,
 )

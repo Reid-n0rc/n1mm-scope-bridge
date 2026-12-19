@@ -158,22 +158,6 @@ def test_non_center_mode_warns_once_per_second() -> None:
     assert "Center" in warnings[0]
 
 
-def test_confirmed_cursor_mode_sends_exact_edges_without_warning() -> None:
-    frame = make_ft4222_frame(
-        vfo_a_hz=14_030_000,
-        span_index=0x46,
-        scope_mode=0x07,
-        mode_family=1,
-        scope_start_hz=14_008_940,
-    )
-    sender, warnings, statuses = run([frame, frame])
-    assert warnings == []
-    assert statuses[-1].edges_verified is True
-    root = ET.fromstring(sender.payloads[-1])
-    assert root.findtext("LowScopeFrequency") == "14008.94"
-    assert root.findtext("HighScopeFrequency") == "14108.94"
-
-
 def test_replay_fixture_end_to_end_over_udp() -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as rx:
         rx.bind(("127.0.0.1", 0))

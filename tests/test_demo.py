@@ -21,7 +21,7 @@ def test_encode_bcd_rejects_out_of_range(value: int) -> None:
 def test_build_frame_parses_back() -> None:
     shown = bytes(range(256)) * 3 + bytes(82)
     parsed = FT710.parse(build_frame(shown, vfo_a_hz=7_030_000, span_index=3, scope_mode=0x07))
-    assert parsed.spectrum.levels == (shown[1], *shown[1:])
+    assert parsed.spectrum.levels == tuple(shown)
     assert parsed.status.vfo_hz == 7_030_000
     assert parsed.status.span_hz == 10_000
     assert parsed.status.mode_family == "cursor"

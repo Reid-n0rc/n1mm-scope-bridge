@@ -39,12 +39,6 @@ def test_silent_when_already_in_center() -> None:
     assert run(CENTER, CENTER) == []
 
 
-def test_silent_for_verified_cursor_and_fixed_modes() -> None:
-    cursor_ok = ScopeStatus(14_030_000, 100_000, "cursor", "Cursor (Normal)", verified_edges=True)
-    fixed_ok = ScopeStatus(14_205_000, 500_000, "fixed", "Fixed (Expand)", verified_edges=True)
-    assert run(cursor_ok, fixed_ok) == []
-
-
 def test_notices_leaving_center() -> None:
     messages = run(CENTER, CURSOR, CENTER)
     assert messages[0].startswith("FT-710 scope left Center mode (Cursor (Normal))")
@@ -79,7 +73,6 @@ def test_macros_capture_restore_code_from_first_frame() -> None:
 def test_macros_without_known_start_mode() -> None:
     assert CenterModeMonitor("FT-710", print).macros() == [("Scope Center", "{CAT1ASC SS0640000;}")]
     assert n1mm_macros("4") == [("Scope Center", "{CAT1ASC SS0640000;}")]
-    assert n1mm_macros("F") == [("Scope Center", "{CAT1ASC SS0640000;}")]
     assert (
         format_macros(n1mm_macros("a"))
         == "Scope Center,{CAT1ASC SS0640000;}\nScope restore,{CAT1ASC SS06A0000;}"

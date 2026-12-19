@@ -46,7 +46,6 @@ class RadioState:
     scope_mode: int = 0x04  # Center (Normal)
     tx: bool = False
     s_meter: int = 40
-    scope_start_hz: int | None = None
 
 
 @dataclass(frozen=True)
@@ -198,11 +197,7 @@ class Ft710Emulator:
             frame[ys.DATA + ys.STATUS_SPAN] = st.span_index | flags
             frame[ys.DATA + ys.STATUS_MODE_FAMILY] = {"cursor": 1, "fixed": 2}.get(family, 0)
             vfo = st.vfo_a_hz.to_bytes(4, "big")
-            start = (
-                st.scope_start_hz
-                if st.scope_start_hz is not None
-                else ((st.vfo_a_hz // 100_000 * 100_000) if family == "fixed" else st.vfo_a_hz)
-            )
+            start = (st.vfo_a_hz // 100_000 * 100_000) if family == "fixed" else st.vfo_a_hz
             frame[ys.DATA + ys.STATUS_VFO_A_BIN : ys.DATA + ys.STATUS_VFO_A_BIN + 4] = vfo
             frame[ys.DATA + ys.STATUS_SCOPE_START : ys.DATA + ys.STATUS_SCOPE_START + 4] = (
                 start.to_bytes(4, "big")

@@ -6,15 +6,16 @@
 # "Automated PR triage" issue. It never commits to PR branches, edits PR
 # bodies, re-runs checks, creates plan-approved issues, or merges.
 #
-# Runs on a two-hour schedule and on demand from the default branch (no
-# pull_request_target trigger, #307), checking out only the default branch and
-# reading PR metadata through the API.
+# pull_request_target is safe here: the job checks out the BASE branch only
+# (the default), never PR code, and reads PR metadata through the API.
 name: Automation triage
 
 on:
   schedule:
     - cron: "23 */2 * * *"
   workflow_dispatch:
+  pull_request_target:
+    types: [opened, reopened]
 
 permissions:
   contents: read
@@ -29,13 +30,17 @@ concurrency:
 jobs:
   triage:
     name: Report automated PRs and alerts
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      startsWith(github.head_ref, 'alert-autofix-') ||
+      startsWith(github.head_ref, 'dependabot/')
     runs-on: ubuntu-latest
     steps:
-      # Default branch only. Never check out any PR head.
+      # Base branch only (the pull_request_target default). Never check out the PR head.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
       - name: Triage

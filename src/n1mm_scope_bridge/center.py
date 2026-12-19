@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Reid Crowe, N0RC
-"""Center scope mode fallback: prompt the operator when scope edges aren't verified (#62, #296).
+"""Center scope mode: prompt the operator and confirm it from the scope frames (#62).
 
-On the FT-710, Center, Cursor, and Fixed scope modes all report exact edges
-directly in the scope frame (#295). The bridge never changes the scope mode
-itself and never opens a COM port: N1MM+ needs both FT-710 COM ports (Enhanced
-for CAT, Standard for PTT). If a frame reports an unknown or unverified scope
-mode (``not status.edges_verified``), the bridge asks the operator to choose
-Center, confirms once edges are verified again, and offers N1MM+ function-key
-macros ("Scope Center", "Scope restore") that N1MM+ sends over its own CAT
-port when the operator presses them.
+The bridge never changes the scope mode itself and never opens a COM port:
+N1MM+ needs both FT-710 COM ports (Enhanced for CAT, Standard for PTT). The
+mode the radio is in arrives in every scope frame (status byte 17), so the
+bridge asks the operator to choose Center, confirms when it is set, and offers
+N1MM+ function-key macros ("Scope Center", "Scope restore") that N1MM+ sends
+over its own CAT port when the operator presses them.
 """
 
 from __future__ import annotations
@@ -38,16 +36,10 @@ def n1mm_macros(restore_code: str | None) -> list[tuple[str, str]]:
     """N1MM+ function-key macros as (label, text), ready to paste in the F-key editor.
 
     "Scope Center" switches to Center (Normal); "Scope restore" goes back to
-    ``restore_code`` (the mode seen when streaming started), if it is a known
-    non-Center mode code.
+    ``restore_code`` (the mode seen when streaming started), if known.
     """
     macros = [("Scope Center", f"{{CAT1ASC {scope_mode_cat(CENTER_CODE)}}}")]
-    if (
-        restore_code is not None
-        and len(restore_code) == 1
-        and restore_code.upper() in MODE_CODES
-        and restore_code.upper() != CENTER_CODE
-    ):
+    if restore_code is not None and restore_code.upper() != CENTER_CODE:
         macros.append(("Scope restore", f"{{CAT1ASC {scope_mode_cat(restore_code)}}}"))
     return macros
 
@@ -89,15 +81,15 @@ class CenterModeMonitor:
             return n1mm_macros(self.start_code)
 
     def observe(self, status: ScopeStatus) -> None:
-        verified = status.edges_verified
+        centered = status.mode_family == "center"
         with self._lock:
             if self.start_code is None:
                 code = getattr(status, "scope_mode_code", None)
                 self.start_code = code if isinstance(code, str) else None
-            previous, self._centered = self._centered, verified
-            if previous == verified:
+            previous, self._centered = self._centered, centered
+            if previous == centered:
                 return
-            if not verified:
+            if not centered:
                 first = not self.prompted
                 template = LEFT if previous else PROMPT
                 self.prompted = True
@@ -107,5 +99,5 @@ class CenterModeMonitor:
             elif self.prompted:
                 message = CONFIRMED.format(model=self._model)
             else:
-                return  # edges already verified from the start: nothing to say
+                return  # already in Center from the start: nothing to say
         self._notify(message)

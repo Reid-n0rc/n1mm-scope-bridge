@@ -28,7 +28,6 @@ def test_ft710_profile_matches_wfview_rig_file() -> None:
     assert len(FT710.spans_hz) == 10
     assert FT710.spans_hz[0] == 1_000
     assert FT710.spans_hz[-1] == 1_000_000
-    assert [code for code, _ in FT710.scope_modes] == list("0123456789AB")
+    assert [code for code, _ in FT710.scope_modes] == list("0123456789A")
     assert FT710.scope_mode_name("A") == "Fixed (Normal)"
-    assert FT710.scope_mode_name("B") == "Fixed (Expand)"
     assert FT710.scope_mode_name("Z") is None

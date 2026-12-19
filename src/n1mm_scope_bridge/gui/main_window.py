@@ -139,7 +139,6 @@ class MainWindow(QMainWindow):
         self.model = StatusModel()
         self.log = LogBuffer()
         self._state = "stopped"
-        self._last_edges: tuple[int, int] | None = None
         self.settings_dialog = SettingsDialog(self._browse_ftdi, self)
         self._adopt_settings_fields()
         self._build()
@@ -151,7 +150,6 @@ class MainWindow(QMainWindow):
         self.controller.stopped.connect(self._on_stopped)
         self.controller.status.connect(self._on_status)
         self.controller.stats.connect(self._on_stats)
-        self.controller.frame.connect(self._on_sent_frame)
         self.controller.preview.connect(self._on_frame)
         self.set_preview_visible(settings.show_preview, persist=False)
         self.controller.warning.connect(lambda message: self._log("warning", message))
@@ -427,11 +425,7 @@ class MainWindow(QMainWindow):
             cards["frequency"].value.setText(frequency_text(s.vfo_hz))
             cards["frequency"].detail.setText("VFO-A")
             cards["span"].value.setText(f"{s.span_hz / 1e3:g} kHz")
-            low, high = (
-                self._last_edges
-                if self._last_edges is not None
-                else (s.vfo_hz - s.span_hz // 2, s.vfo_hz + s.span_hz // 2)
-            )
+            low, high = s.vfo_hz - s.span_hz // 2, s.vfo_hz + s.span_hz // 2
             cards["span"].detail.setText(f"{low / 1e6:.3f} to {high / 1e6:.3f} MHz")
             cards["mode"].value.setText(short_mode(s.mode_name))
             cards["mode"].detail.setText(s.mode_name)
@@ -694,7 +688,6 @@ class MainWindow(QMainWindow):
 
     def _on_started(self) -> None:
         message = self._streaming_message()
-        self._last_edges = None
         self.center_panel.reset(self._radio_model())
         self.model.started()
         self.spectrum.clear()
@@ -726,12 +719,6 @@ class MainWindow(QMainWindow):
     def _on_stats(self, stats: PipelineStats) -> None:
         self.model.update_stats(stats)
         self._refresh_status()
-
-    def _on_sent_frame(self, item: ParsedFrame) -> None:
-        edges = (item.spectrum.low_hz, item.spectrum.high_hz)
-        if edges != self._last_edges:
-            self._last_edges = edges
-            self._refresh_status()
 
     def _on_frame(self, item: ParsedFrame) -> None:
         if not self._settings.show_preview:  # a frame queued just before it was hidden

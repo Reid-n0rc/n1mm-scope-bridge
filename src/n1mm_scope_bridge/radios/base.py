@@ -10,10 +10,9 @@ the only supported radio; see docs/architecture.md.
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal, Protocol
+from typing import Literal
 
 from n1mm_scope_bridge.spectrum import SpectrumFrame
 
@@ -36,13 +35,10 @@ class ScopeStatus:
     span_hz: int
     mode_family: ModeFamily
     mode_name: str
-    verified_edges: bool | None = field(default=None, kw_only=True)
 
     @property
     def edges_verified(self) -> bool:
         """True when the frame's frequency edges are known to be exact."""
-        if self.verified_edges is not None:
-            return self.verified_edges
         return self.mode_family == "center"
 
 
@@ -50,15 +46,6 @@ class ScopeStatus:
 class ParsedFrame:
     spectrum: SpectrumFrame
     status: ScopeStatus
-
-
-class StreamDecoder(Protocol):
-    """Stateful per-stream decoder supplied by a ``RadioProfile``."""
-
-    last_span_hz: int | None
-
-    def __call__(self, raw: bytes) -> ParsedFrame:
-        """Decode one raw radio frame into a ``ParsedFrame``."""
 
 
 @dataclass(frozen=True)
@@ -77,10 +64,6 @@ class RadioProfile:
     """``(code, name)`` pairs for the radio's scope modes."""
     parser: Callable[..., ParsedFrame] = field(repr=False, compare=False)
     """``parser(raw, profile, *, span_fallback_hz=None)``."""
-    decoder_factory: Callable[[RadioProfile, Callable[[], float]], StreamDecoder] | None = field(
-        default=None, repr=False, compare=False
-    )
-    """Optional stateful decoder for streams (for example multi-frame confirmation)."""
 
     def parse(self, raw: bytes) -> ParsedFrame:
         return self.parser(raw, self)
@@ -92,33 +75,16 @@ class RadioProfile:
 class FrameDecoder:
     """Stateful frame parser for one stream (one per pipeline).
 
-    Delegates to ``profile.decoder_factory`` when the radio supplies one;
-    otherwise remembers the last Center span and passes it to the parser
-    for scope modes that omit the span (#111).
+    Some scope modes don't report the span (Cursor/Fixed on the FT-710, #111);
+    the decoder remembers the last span seen and passes it to the parser.
     """
 
-    def __init__(
-        self,
-        profile: RadioProfile,
-        *,
-        clock: Callable[[], float] = time.monotonic,
-    ) -> None:
+    def __init__(self, profile: RadioProfile) -> None:
         self.profile = profile
-        self._inner: StreamDecoder | None = (
-            profile.decoder_factory(profile, clock) if profile.decoder_factory is not None else None
-        )
-        self._last_span_hz: int | None = None
-
-    @property
-    def last_span_hz(self) -> int | None:
-        if self._inner is not None:
-            return self._inner.last_span_hz
-        return self._last_span_hz
+        self.last_span_hz: int | None = None
 
     def __call__(self, raw: bytes) -> ParsedFrame:
-        if self._inner is not None:
-            return self._inner(raw)
-        parsed = self.profile.parser(raw, self.profile, span_fallback_hz=self._last_span_hz)
+        parsed = self.profile.parser(raw, self.profile, span_fallback_hz=self.last_span_hz)
         if parsed.status.mode_family == "center":
-            self._last_span_hz = parsed.status.span_hz
+            self.last_span_hz = parsed.status.span_hz
         return parsed
