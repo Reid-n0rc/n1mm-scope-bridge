@@ -34,7 +34,7 @@ macOS loads `libft4222.dylib`, plus `libftd2xx.dylib` if D2XX is not built in.
 
 | Offset | Length | Field |
 |-------:|-------:|-------|
-| 0 | 850 | `wf1`, main receiver spectrum. Each byte is **bit-inverted** (`~b`). After inversion, 0–255 with higher meaning stronger |
+| 0 | 850 | `wf1`, main receiver spectrum. Each byte is **bit-inverted** (`~b`). After inversion, 0–255 with higher meaning stronger. Bin 0 is not spectrum (reads about twice the noise floor, showing as a left-edge spike); the bridge replaces bin 0 with bin 1's value (wfview PR #208/#215) |
 | 850 | 850 | `wf2`, sub receiver (dual-receiver radios only; unused on the FT-710) |
 | 1700 | 200 | `audio1fft` |
 | 1900 | 400 | `audio1scope` |
@@ -69,8 +69,8 @@ aligned from the first read.
 
 | Offset | Length | Meaning |
 |-------:|-------:|---------|
-| 17 | 1 | Scope mode. wfview uses the first hex digit of the byte as the mode code (table below) |
-| 22 | 2 | Changes on TX (`00 08` → `80 28`) |
+| 17 | 1 | Scope mode (`0x00`–`0x0B`). wfview uses the first hex digit of the byte as the mode code (table below), and cross-checks it against byte 52 |
+| 22 | 2 | Transmit status: bit 7 of byte 22 (`0x80`) is set while transmitting (`00 08` → `80 28`). While keyed, the radio zeroes byte 52 and reports a Center-group value in byte 17; the bridge holds the last confirmed scope window until unkeyed (wfview PR #215 testing) |
 | 27 | 1 | Preamp (2 bits) and attenuator (2 bits) |
 | 32 | 1 | Low nibble: scope span index, 0–9 (table below), in every mode. High nibble: `0x4` in Cursor mode, `0x8` in Fixed mode, `0x0` in Center (verified #111) |
 | 33 | 1 | Scope speed (upper nibble?), **UNVERIFIED** |
@@ -81,7 +81,7 @@ aligned from the first read.
 | 89 | 5 | VFO-B frequency, packed BCD, Hz |
 | 110 | 1 | S-meter |
 | 132 | 4 | VFO-A frequency, big-endian binary (verified #111) |
-| 144 | 4 | Scope start frequency, big-endian: the fixed start (for example 7,000,000) in Fixed mode, VFO-A otherwise (verified #111) |
+| 144 | 4 | Scope display start frequency, big-endian Hz: the display's low edge in **both Cursor and Fixed** modes (verified in wfview PR #215). In Center mode it is not the display edge and is ignored |
 
 ### Span index (byte 32)
 
@@ -98,18 +98,26 @@ aligned from the first read.
 | 2 | 3DSS Fixed | 8 | Cursor (Expand) |
 | 3 | Center (Expand) | 9 | Fixed (Expand) |
 | 4 | Center (Normal) | A | Fixed (Normal) |
-| 5 | Center (Expand) | | |
+| 5 | Center (Expand) | B | Fixed (Expand) |
+
+The radio sets Expand modes with `3`, `6`, `9` and reports them back as `5`, `8`, `B` (verified on an FT-710 in wfview PR #215).
 
 ### Frequency edges
 
-wfview always computes the edges as `VFO-A ± span/2`. That is correct in
-**Center** mode. In **Cursor** and **Fixed** modes it is probably wrong:
-Fixed mode likely uses the start frequency at offset 144. Until hardware
-validation confirms this, the bridge:
+Verified on a real FT-710 (#111 and wfview PR #215):
 
-- uses `VFO-A ± span/2` in Center mode;
-- in other modes, sends the same edges and logs a rate-limited warning
-  telling the operator to use Center mode.
+- **Center** mode: `VFO-A ± span/2` (byte 144 is ignored).
+- **Cursor** and **Fixed** modes: `[start_hz, start_hz + span_hz]`, where
+  `start_hz` is the big-endian `u32` at status offset 144 and `span_hz` comes
+  from the low nibble of byte 32.
+- **Torn-frame & TX protection:** the FT-710 rewrites its status block while
+  streaming, so a single SPI frame can mix two refreshes. The stream decoder
+  cross-checks byte 52 against byte 17 (`0x00`–`0x0B`), adopts a new window
+  only once **two consecutive frames agree** on it (resetting after a >2 s gap
+  between frames), and skips window updates while transmitting (byte 22 bit 7)
+  so keying the radio does not drag a Cursor or Fixed axis back to Center.
+- If the window bytes disagree, the mode is unknown, or `start_hz` is zero,
+  the bridge falls back to `VFO-A ± span/2` and marks `edges_verified = False`.
 
 ### Rate
 
@@ -137,5 +145,7 @@ average or peak-hold the dropped frames.
   Transmit, power-on start-up, and USB re-plug cases still need an operator.
 - **Noise floor** rises with span (10th percentile about 37 at 1 kHz to 90 at
   1 MHz); the emulator uses the measured values.
-- **Still UNVERIFIED:** exact Cursor-mode edges (the cursor position isn't
-  decoded; edges stay VFO-centred), transmit flags, and byte 33 (speed).
+- **Still UNVERIFIED:** byte 33 (speed) and dB scaling factor (#5). Cursor and
+  Fixed edges, mode `0x0B` (`Fixed (Expand)`), first-bin spike suppression, and
+  TX byte-52 zeroing were verified on a real FT-710 in wfview PR #208/#215
+  (2026-11-28) and ported in #295.

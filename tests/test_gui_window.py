@@ -516,6 +516,24 @@ def test_window_shows_center_prompt_for_cursor_mode(qtbot: QtBot) -> None:
     assert not window.center_panel.isVisible()
 
 
+def test_window_hides_prompt_and_shows_real_edges_for_verified_fixed_mode(qtbot: QtBot) -> None:
+    from n1mm_scope_bridge.radios.base import ParsedFrame  # noqa: PLC0415
+    from n1mm_scope_bridge.spectrum import SpectrumFrame  # noqa: PLC0415
+
+    window, _ = make_window(qtbot)
+    window.show()
+    status = ScopeStatus(14_205_000, 500_000, "fixed", "Fixed (Expand)", verified_edges=True)
+    frame = ParsedFrame(SpectrumFrame(14_000_000, 14_500_000, (10,) * 850, 255), status)
+    window._on_status(status)
+    window._on_sent_frame(frame)
+    window._on_sent_frame(frame)  # idempotent when edges are unchanged
+    assert not window.center_panel.isVisible()
+    assert window.cards["mode"].chip.kind == "success"
+    assert window.cards["span"].detail.text() == "14.000 to 14.500 MHz"
+    window._on_started()
+    assert window._last_edges is None
+
+
 def test_about_dialog_shows_non_affiliation_disclaimer(
     qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:

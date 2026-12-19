@@ -69,6 +69,10 @@ def test_non_center_mode_hint() -> None:
     model = StatusModel()
     model.status = CURSOR
     assert dict(model.rows())["Scope mode"] == "Cursor (Normal) (set Center for exact frequencies)"
+    model.status = ScopeStatus(
+        14_030_000, 100_000, "cursor", "Cursor (Normal)", verified_edges=True
+    )
+    assert dict(model.rows())["Scope mode"] == "Cursor (Normal)"
 
 
 def test_stop_with_error_and_restart() -> None:

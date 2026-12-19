@@ -19,10 +19,10 @@ once; after that you only start the bridge.
 Open the FT-710 setup page and do everything on it once. It gives the menu
 path, the menu number and the button presses for every setting.
 
-- [Yaesu FT-710](radios/ft-710.md): turn **SCU-LAN10** **ON**, set the scope
-  to [**CENTER**](radios/ft-710.md#scope-mode-center) (touch the mode key at the
-  left end under the scope until it shows **CENTER**), then power-cycle the
-  radio and replug the USB cable.
+- [Yaesu FT-710](radios/ft-710.md): turn **SCU-LAN10** **ON** (Center, Cursor,
+  and Fixed scope modes all send exact frequencies; see
+  [Scope mode: CENTER](radios/ft-710.md#scope-mode-center) if the bridge ever
+  warns), then power-cycle the radio and replug the USB cable.
 
 ## 2. Install the bridge
 

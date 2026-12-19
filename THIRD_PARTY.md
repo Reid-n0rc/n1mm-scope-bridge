@@ -31,8 +31,10 @@ comment, the issue, or the doc instead.
 
 ### wfview
 
-- Source: <https://gitlab.com/eliggett/wfview>, reviewed at commit
-  `cd18ea55fe479eb4526d1732b443cbfc3969c540` (2026-05-28)
+- Source: <https://gitlab.com/eliggett/wfview> (reviewed at commit
+  `cd18ea55fe479eb4526d1732b443cbfc3969c540`, 2026-05-28) and
+  <https://github.com/wf-group/wfview> PRs #208 and #215 (commits `28e12d5b`
+  and `7251259b`, merged 2026-11-30)
 - License: GPLv3 (`LICENSE` in that repository; "GPLv3", no "or later"). This
   project is GPL-3.0-only, which is compatible.
 - Copyright notices, reproduced verbatim:
@@ -46,9 +48,9 @@ comment, the issue, or the doc instead.
 
   | File | Taken from wfview | Changes |
   |------|-------------------|---------|
-  | `src/n1mm_scope_bridge/radios/yaesu_scope.py` | `include/packettypes.h` (`yaesu_scope_data`), `src/ft4222handler.cpp` (sync pattern), `src/radio/yaesucommander.cpp` (`haveScopeData()`) | Ported to Python as a pure parser, with validation added |
+  | `src/n1mm_scope_bridge/radios/yaesu_scope.py` | `include/packettypes.h` (`yaesu_scope_data`), `src/ft4222handler.cpp` (sync pattern), `src/radio/yaesucommander.cpp` (`haveScopeData()`, first-bin replacement), `include/yaesustatusblock.h` and `src/radio/yaesustatusblock.cpp` (`yaesuScopeWindow`, `YaesuScopeWindowConfirm`) | Ported to Python with validation, mode `0x0B`, and TX window hold added (#295) |
   | `src/n1mm_scope_bridge/transport/ft4222.py` | `src/ft4222handler.cpp`, `include/ft4222handler.h` (library names, device setup sequence, sync/resync) | Rewritten with ctypes; sliding-window resync; errors raised; device released only by the reading thread |
-  | `src/n1mm_scope_bridge/radios/ft710.py` | `rigs/FT-710.rig` (span and scope-mode tables) | Converted from Qt INI to a `RadioProfile` |
+  | `src/n1mm_scope_bridge/radios/ft710.py` | `rigs/FT-710.rig` (span and scope-mode tables) | Converted from Qt INI to a `RadioProfile`; added mode `0x0B` (`Fixed (Expand)`) |
   | `docs/protocol-yaesu-ft4222.md` | The same sources | Documentation of the protocol facts |
 
 - How we meet GPLv3: see issue #12. In short, notices are kept (§4, §5),
